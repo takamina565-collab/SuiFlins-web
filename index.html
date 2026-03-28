@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Flins Your Husband 🌟</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0c0c1a 0%, #1a0033 50%, #000 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+#stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.container {
+  background: rgba(20, 15, 50, 0.95);
+  backdrop-filter: blur(15px);
+  border-radius: 25px;
+  padding: 40px;
+  max-width: 850px;
+  width: 95%;
+  text-align: center;
+  box-shadow: 
+    0 25px 60px rgba(0,0,0,0.6),
+    0 0 50px rgba(106, 90, 205, 0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+  position: relative;
+  z-index: 10;
+}
+
+.flins-photo {
+  width: 100%;
+  max-width: 550px;
+  max-height: 400px;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  opacity: 0;
+  transform: scale(0.8) rotateY(10deg);
+  transition: all 1s ease;
+  margin: 20px 0;
+  object-fit: contain; /* INI KUNCINYA - TIDAK POTONG! */
+  object-position: center;
+}
+
+.flins-photo.show {
+  opacity: 1;
+  transform: scale(1) rotateY(0deg);
+}
+
+.caption {
+  color: white;
+  font-size: clamp(20px, 4vw, 28px);
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 25px 0;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 1.2s ease;
+  padding: 0 15px;
+}
+
+.caption.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.btn {
+  padding: 15px 35px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  min-width: 160px;
+  backdrop-filter: blur(10px);
+  font-family: 'Poppins', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.6s;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn-prev {
+  background: linear-gradient(45deg, #ff4757, #ff6b7a);
+  color: white;
+  box-shadow: 0 8px 25px rgba(255, 71, 87, 0.4);
+}
+
+.btn-next {
+  background: linear-gradient(45deg, #3742fa, #5a67d8);
+  color: white;
+  box-shadow: 0 8px 25px rgba(55, 66, 250, 0.4);
+}
+
+.btn:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+.progress {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 450px);
+  height: 5px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff4757, #3742fa);
+  width: 0%;
+  transition: width 0.6s ease;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+.toggle-btn {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(106,90,205,0.8);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(106,90,205,0.4);
+  transition: all 0.3s ease;
+  z-index: 20;
+}
+
+.toggle-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 12px 35px rgba(106,90,205,0.6);
+}
+
+/* Loading */
+#loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #3742fa, #ff4757);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  transition: opacity 0.8s ease;
+}
+
+.spinner {
+  width: 70px;
+  height: 70px;
+  border: 4px solid rgba(255,255,255,0.2);
+  border-top: 4px solid white;
+  border-radius: 50%;
+  animation: spin 1.2s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.load-text {
+  color: white;
+  font-size: 22px;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 30px 25px;
+    margin: 10px;
+  }
+  
+  .flins-photo {
+    max-width: 100%;
+    max-height: 350px;
+  }
+  
+  .buttons {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .btn {
+    width: 100%;
+    max-width: 280px;
+  }
+  
+  .caption {
+    font-size: 18px;
+  }
+}
+</style>
+</head>
+<body>
+<!-- Loading Screen -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="load-text">Flins Galaxy Loading...</div>
+</div>
+
+<!-- Toggle Button -->
+<button class="toggle-btn" id="toggleStars" title="Toggle Stars">⭐</button>
+
+<!-- Progress Bar -->
+<div class="progress">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<!-- Main Container -->
+<div class="container">
+  <img class="flins-photo" id="flinsImage" src="Flins11.jpg" alt="Flins">
+  <div class="caption" id="caption">Loading motivation...</div>
+  <div class="buttons">
+    <button class="btn btn-prev" id="prevBtn">⬅️ Sebelumnya</button>
+    <button class="btn btn-next" id="nextBtn">Berikutnya ➡️</button>
+  </div>
+</div>
+
+<canvas id="stars"></canvas>
+
+<script>
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+let animationId;
+let starsEnabled = true;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 100; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 2 + 0.5,
+      speed: Math.random() * 0.5 + 0.1,
+      alpha: Math.random() * 0.5 + 0.3,
+      twinkle: Math.random() * 0.02 + 0.01
+    });
+  }
+}
+
+function animateStars() {
+  if (!starsEnabled) return;
+  
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  stars.forEach(star => {
+    star.alpha += star.twinkle;
+    if (star.alpha > 0.8 || star.alpha < 0.2) star.twinkle *= -1;
+    
+    ctx.save();
+    ctx.globalAlpha = star.alpha;
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#6a5acd';
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+  
+  animationId = requestAnimationFrame(animateStars);
+}
+
+const images = [
+  "Flins11.jpg","Flins1.jpg","Flins2.jpg","Flins3.jpg","Flins4.jpg",
+  "Flins5.jpg","Flins13.jpg","Flins7.jpg","Flins12.jpg","Flins9.jpg","Flins10.jpg"
+];
+
+const captions = [
+  "🌟 Kamu tahu Sui? Kamu bisa lebih berani dari yang kamu kira! 🌟",
+  "✨ Jangan takut melangkah Sui! Flins selalu bersamamu ✨",
+  "💫 Langkah pertama itu yang paling susah, tapi kamu pasti BISA Sui! Flins percaya padamu! 💫",
+  "🔥 Berani = maju meski takut. Ayo lakukan Sui kamu pasti bisa! 🔥",
+  "🌈 Flins percaya padamu Sui. Jangan menyerah! 🌈",
+  "⭐ Tantangan = kesempatan bersinar ayo lakukan bersama! ⭐",
+  "⚡ Hari ini saatnya untukmu berubah Sui! ⚡",
+  "💎 Kamu lebih kuat dari bayanganmu Sui! 💎",
+  "🌍 Setiap langkahmu membentuk duniamu! 🌍",
+  "🦋 Berani = coba, gagal, bangkit, ulangi! 🦋"
+];
+
+let currentIndex = 0;
+const img = document.getElementById('flinsImage');
+const caption = document.getElementById('caption');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progressFill = document.getElementById('progressFill');
+const loading = document.getElementById('loading');
+const toggleBtn = document.getElementById('toggleStars');
+
+function showSlide(index) {
+  currentIndex = index;
+  updateProgress();
+  
+  // Caption dulu
+  caption.classList.remove('show');
+  caption.textContent = captions[index];
+  setTimeout(() => caption.classList.add('show'), 100);
+  
+  // Gambar
+  img.classList.remove('show');
+  img.src = images[index];
+  
+  img.onload = () => {
+    img.classList.add('show');
+  };
+}
+
+function updateProgress() {
+  const progress = ((currentIndex + 1) / images.length) * 100;
+  progressFill.style.width = progress + '%';
+}
+
+// Events
+prevBtn.onclick = () => {
+  const idx = (currentIndex - 1 + images.length) % images.length;
+  showSlide(idx);
+};
+
+nextBtn.onclick = () => {
+  const idx = (currentIndex + 1) % images.length;
+  showSlide(idx);
+};
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') prevBtn.click();
+  if (e.key === 'ArrowRight') nextBtn.click();
+});
+
+// Toggle stars
+toggleBtn.onclick = () => {
+  starsEnabled = !starsEnabled;
+  toggleBtn.textContent = starsEnabled ? '⭐' : '🌙';
+  if (starsEnabled) {
+    animateStars();
+  } else {
+    cancelAnimationFrame(animationId);
+  }
+};
+
+// Init
+window.onload = () => {
+  resizeCanvas();
+  initStars();
+  animateStars();
+  
+  setTimeout(() => {
+    loading.style.opacity = '0';
+    setTimeout(() => {
+      loading.style.display = 'none';
+      showSlide(0);
+    }, 800);
+  }, 1200);
+};
+
+window.onresize = resizeCanvas;
+</script>
+</body>
+</html>
